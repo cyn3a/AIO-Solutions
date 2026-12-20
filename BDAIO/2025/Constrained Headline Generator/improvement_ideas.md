@@ -6,14 +6,8 @@ Score per article = BERTScore F1 against the real headline − (banned words / w
 
 ---
 
-## 0. First, know what a gain means
 
-- The leaderboard scores about 150 articles (30% of ~495).
-- Per-article scores spread by roughly ±0.1, so the noise in the mean is about 0.1 / √150 ≈ **0.008**.
-- That makes your +0.012 over the baseline real, but only just (about 1.5× the noise).
-- **Rule:** treat any change below about 0.01 as "no change". Don't tune small knobs against the leaderboard.
-
-## 1. Measure the ceiling (2 submissions, do this first)
+## 1. Measure the ceiling 
 
 | Submit | What it tells you |
 |---|---|
@@ -23,9 +17,9 @@ Score per article = BERTScore F1 against the real headline − (banned words / w
 - If F1_free ≈ 0.68: avoiding banned words costs very little. Skip section 3 and go straight to section 2 (the prompt).
 - If F1_free ≈ 0.75: the ban is costing a lot, so section 3 is worth doing.
 
-## 2. Fix the prompt (probably the biggest lever)
+## 2. Fix the prompt
 
-The model was fine-tuned with some prompt format, and we guessed `"\n\nশিরোনাম:"`. A wrong format means every headline is slightly worse.
+The model was fine-tuned with some prompt format, and we guessed `"\n\nশিরোনাম:"` ("Headline:"). A wrong format means every headline is slightly worse.
 
 - Try 3–4 formats on the same ~20 articles and look at the outputs by eye:
   - article only, no label
@@ -58,12 +52,6 @@ BERTScore F1 punishes headlines that are too long or too short compared to the r
 
 - **Empty prediction:** if everything fails, fall back to the first sentence of the article with banned words removed. That's better than an empty string, which scores about 0.
 - **Penalty check:** we assumed the penalty counts whitespace words. One submission with a headline that deliberately contains a banned word would confirm it, but it isn't worth spending a submission on unless the score looks off.
-
-## 7. Things that probably won't help
-
-- Fine-tuning the model: not allowed / no labels, and too slow on a T4.
-- Swapping in a different LLM: the competition fixes the model.
-- Fiddling with temperature (0.7 vs 0.8) or `repetition_penalty`: the effect is smaller than the 0.008 noise.
 
 ---
 
